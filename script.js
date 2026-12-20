@@ -92,7 +92,17 @@ buttons.forEach(button => {
         calculate();
       }
     }
+if (value === "⌫") {
+  if (!newNumber || operator === null) {
+    current = current.slice(0, -1);
 
+    if (current === "" || current === "-") {
+      current = "0";
+    }
+
+    newNumber = false;
+  }
+}
     updateDisplay();
   });
 });
