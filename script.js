@@ -1,199 +1,509 @@
 const display = document.getElementById("display");
-const buttons = document.querySelectorAll(".buttons button");
+const standard = document.getElementById("standard");
+const scientific = document.getElementById("scientific");
+const pageToggle = document.getElementById("pageToggle");
+const angleMode = document.getElementById("angleMode");
 
 let expression = "";
 let lastFormula = "";
+let answer = 0;
 let finished = false;
+let degreeMode = true;
+let showFraction = false;
+let failed = false;
 
 const formulaLine = document.createElement("div");
+
 formulaLine.style.cssText =
   "color:#94a3b8;text-align:right;font-size:18px;margin-bottom:8px;overflow-wrap:anywhere;";
 
 display.before(formulaLine);
 
-function format(text) {
-  return text.replace(/\d+(?:\.\d*)?(?:e[+-]?\d+)?|[+\-*/]/gi, token => {
-    const signs = {
-      "+": " + ",
-      "-": " − ",
-      "*": " × ",
-      "/": " ÷ "
-    };
+pageToggle.addEventListener("click", () => {
+  const advanced = scientific.hidden;
 
-    return signs[token] || token.replace(".", ",");
-  }).trim();
+  scientific.hidden = !advanced;
+  standard.hidden = advanced;
+
+  pageToggle.textContent = advanced
+    ? "← Zurück"
+    : "Weitere Funktionen →";
+
+  pageToggle.setAttribute("aria-expanded", advanced);
+});
+
+function format(text) {
+  return text.replace(
+    /\d+(?:\.\d*)?(?:e[+-]?\d+)?|sqrt|cbrt|[+\-*/⁄]/gi,
+    token => {
+      const symbols = {
+        "+": " + ",
+        "-": " − ",
+        "*": " × ",
+        "/": " ÷ ",
+        "⁄": "/",
+        "sqrt": "√",
+        "cbrt": "∛"
+      };
+
+      return symbols[token] || token.replace(".", ",");
+    }
+  ).trim();
+}
+
+function asFraction(n) {
+  if (Number.isInteger(n)) return String(n);
+
+  const x = Math.abs(n);
+  let b = x;
+  let h0 = 0, h1 = 1;
+  let k0 = 1, k1 = 0;
+
+  for (let i = 0; i < 20; i++) {
+    const a = Math.floor(b);
+    const h = a * h1 + h0;
+    const k = a * k1 + k0;
+
+    if (k > 10000 || !Number.isSafeInteger(h)) break;
+
+    if (h !== 0 && Math.abs(x - h / k) < 1e-12) {
+      return (n < 0 ? "-" : "") + h + "/" + k;
+    }
+
+    h0 = h1;
+    h1 = h;
+    k0 = k1;
+    k1 = k;
+
+    const rest = b - a;
+    if (rest === 0) break;
+
+    b = 1 / rest;
+  }
+
+  return null;
 }
 
 function updateDisplay() {
+  let text = format(expression || "0");
+
   formulaLine.textContent = format(lastFormula);
   formulaLine.hidden = !lastFormula;
 
-  display.value = format(expression || "0");
-  display.style.fontSize =
-    display.value.length > 12 ? "25px" : "40px";
+  if (finished && !failed) {
+    text = String(Number(answer.toPrecision(14))).replace(".", ",");
 
+    if (showFraction) {
+      const fraction = asFraction(answer);
+
+      if (fraction) {
+        text = fraction;
+      } else {
+        formulaLine.textContent += " · Kein einfacher Bruch";
+      }
+    }
+  }
+
+  if (failed) text = "Fehler";
+
+  display.value = text;
+  display.style.fontSize = text.length > 12 ? "23px" : "40px";
   display.scrollLeft = display.scrollWidth;
 }
 
 function calculate(text) {
-  let index = 0;
+  let i = 0;
 
-  function number() {
-    let sign = 1;
+  function val(n, p = false) {
+    if (!Number.isFinite(n)) throw new Error();
+    return { n, p };
+  }
 
-    if (text[index] === "-") {
-      sign = -1;
-      index++;
+  function take(s) {
+    if (text.startsWith(s, i)) {
+      i += s.length;
+      return true;
+    }
+    return false;
+  }
+
+  const rad = x => degreeMode ? x * Math.PI / 180 : x;
+  const tidy = x => Math.abs(x) < 1e-15 ? 0 : x;
+
+  const functions = {
+    sqrt: Math.sqrt,
+    cbrt: Math.cbrt,
+    sin: x => tidy(Math.sin(rad(x))),
+    cos: x => tidy(Math.cos(rad(x))),
+    tan: x => {
+      if (Math.abs(Math.cos(rad(x))) < 1e-12) {
+        throw new Error();
+      }
+      return tidy(Math.tan(rad(x)));
+    },
+    log: Math.log10,
+    ln: Math.log
+  };
+
+  function primary() {
+    if (take("(")) {
+      const a = sum();
+      if (!take(")")) throw new Error();
+      return a;
     }
 
-    const match = text.slice(index).match(
+    for (const name of Object.keys(functions)) {
+      if (take(name + "(")) {
+        const a = sum();
+        if (!take(")")) throw new Error();
+        return val(functions[name](a.n));
+      }
+    }
+
+    if (take("π")) return val(Math.PI);
+    if (take("e")) return val(Math.E);
+    if (take("Ans")) return val(answer);
+
+    const m = text.slice(i).match(
       /^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/i
     );
 
-    if (!match) throw new Error();
+    if (!m) throw new Error();
 
-    index += match[0].length;
-    return sign * Number(match[0]);
+    i += m[0].length;
+    return val(Number(m[0]));
   }
 
-  function multiply() {
-    let result = number();
+  function postfix() {
+    let a = primary();
 
-    while (text[index] === "*" || text[index] === "/") {
-      const op = text[index++];
-      const next = number();
+    while (true) {
+      if (take("%")) {
+        a = val(a.n / 100, true);
+      } else if (take("²")) {
+        a = val(a.n ** 2);
+      } else if (take("³")) {
+        a = val(a.n ** 3);
+      } else if (take("!")) {
+        if (!Number.isInteger(a.n) || a.n < 0 || a.n > 170) {
+          throw new Error();
+        }
 
-      result = op === "*" ? result * next : result / next;
+        let f = 1;
+
+        for (let j = 2; j <= a.n; j++) {
+          f *= j;
+        }
+
+        a = val(f);
+      } else {
+        return a;
+      }
+    }
+  }
+
+  function power() {
+    let a = postfix();
+
+    if (take("^")) {
+      a = val(a.n ** unary().n);
     }
 
-    return result;
+    return a;
   }
 
-  let result = multiply();
+  function unary() {
+    if (take("-")) {
+      const a = unary();
+      return val(-a.n, a.p);
+    }
 
-  while (text[index] === "+" || text[index] === "-") {
-    const op = text[index++];
-    const next = multiply();
+    if (take("+")) return unary();
 
-    result = op === "+" ? result + next : result - next;
+    return power();
   }
 
-  if (index !== text.length || !Number.isFinite(result)) {
-    throw new Error();
+  function term() {
+    let a = unary();
+
+    while (true) {
+      if (take("*")) {
+        a = val(a.n * unary().n);
+      } else if (take("/") || take("⁄")) {
+        a = val(a.n / unary().n);
+      } else {
+        return a;
+      }
+    }
   }
 
-  return String(Number(result.toPrecision(12)));
+  function sum() {
+    let a = term();
+
+    while (text[i] === "+" || text[i] === "-") {
+      const op = text[i++];
+      const b = term();
+      const n = b.p ? a.n * b.n : b.n;
+
+      a = val(op === "+" ? a.n + n : a.n - n);
+    }
+
+    return a;
+  }
+
+  const result = sum();
+
+  if (i !== text.length) throw new Error();
+
+  return result.n;
 }
 
 function clear() {
   expression = "";
   lastFormula = "";
   finished = false;
+  failed = false;
+  showFraction = false;
 }
 
-function handle(value) {
-  const signs = {
+function begin(fresh = false) {
+  if (failed || (finished && fresh)) {
+    clear();
+  } else if (finished) {
+    finished = false;
+    lastFormula = "";
+  }
+
+  showFraction = false;
+}
+
+function lastOperandStart() {
+  let end = expression.length;
+
+  while (end > 0 && /[!%²³]/.test(expression[end - 1])) {
+    end--;
+  }
+
+  if (!end) return -1;
+
+  let start = -1;
+
+  if (expression[end - 1] === ")") {
+    let depth = 0;
+
+    for (let j = end - 1; j >= 0; j--) {
+      if (expression[j] === ")") depth++;
+
+      if (expression[j] === "(") {
+        depth--;
+
+        if (depth === 0) {
+          start = j;
+          break;
+        }
+      }
+    }
+
+    if (start >= 0) {
+      const fn = expression.slice(0, start).match(
+        /(?:sqrt|cbrt|sin|cos|tan|log|ln)$/
+      );
+
+      if (fn) start -= fn[0].length;
+    }
+  } else {
+    const m = expression.slice(0, end).match(
+      /(?:(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|π|e|Ans)$/
+    );
+
+    if (m) start = m.index;
+  }
+
+  if (
+    start > 0 &&
+    expression[start - 1] === "-" &&
+    (start === 1 || /[+\-*/^⁄(]/.test(expression[start - 2]))
+  ) {
+    start--;
+  }
+
+  return start;
+}
+
+function calculateResult() {
+  if (!expression || finished) return;
+
+  const open = (expression.match(/\(/g) || []).length;
+  const close = (expression.match(/\)/g) || []).length;
+
+  expression += ")".repeat(Math.max(0, open - close));
+  lastFormula = expression + " =";
+
+  try {
+    answer = calculate(expression);
+    expression = String(answer);
+    failed = false;
+  } catch {
+    failed = true;
+    expression = "Fehler";
+  }
+
+  finished = true;
+  showFraction = false;
+}
+
+function handle(key) {
+  const symbols = {
     "×": "*",
     "÷": "/",
-    "−": "-"
+    "−": "-",
+    "fraction": "⁄",
+    "power": "^"
   };
 
-  value = signs[value] || value;
+  key = symbols[key] || key;
 
-  if (value === "C") {
+  if (key === "angle") {
+    degreeMode = !degreeMode;
+    angleMode.textContent = degreeMode ? "DEG" : "RAD";
+  }
+
+  else if (key === "C") {
     clear();
   }
 
-  else if (value === "⌫") {
-    if (expression === "Fehler") {
-      clear();
-    } else {
-      expression = expression.slice(0, -1);
-      lastFormula = "";
-      finished = false;
-    }
+  else if (key === "⌫") {
+    begin();
+
+    expression = expression.replace(
+      /(?:sqrt|cbrt|sin|cos|tan|log|ln)\($|Ans$|.$/u,
+      ""
+    );
   }
 
-  else if (/^\d$/.test(value) || value === ",") {
-    if (finished) clear();
+  else if (/^\d$/.test(key) || key === ",") {
+    begin(true);
 
-    if (value === ",") {
-      const last = expression.match(/\d*\.?\d+\.?$/);
+    const m = expression.match(
+      /(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/
+    );
 
-      if (last && last[0].includes(".")) return;
+    if (!m && lastOperandStart() >= 0) {
+      expression += "*";
+    }
 
-      if (!expression || /[+\-*/]$/.test(expression)) {
-        expression += "0";
-      }
+    if (key === ",") {
+      if (m && /[.e]/i.test(m[0])) return;
+
+      if (!m) expression += "0";
 
       expression += ".";
     } else {
-      expression += value;
+      expression += key;
     }
   }
 
-  else if (["+", "-", "*", "/"].includes(value)) {
-    if (expression === "Fehler") clear();
+  else if (["+", "-", "*", "/", "^", "⁄"].includes(key)) {
+    begin();
 
-    lastFormula = "";
-    finished = false;
+    if (lastOperandStart() >= 0) {
+      expression += key;
+    } else if (key === "-" &&
+        (!expression || /[+\-*/^⁄(]$/.test(expression))) {
+      expression += "-";
+    } else if (/[+\-*/^⁄]$/.test(expression)) {
+      const base = expression.replace(/[+\-*/^⁄]+$/, "");
 
-    if (!expression) {
-      if (value === "-") expression = "-";
-    } else {
-      const base = expression.replace(/[+\-*/]+$/, "");
-
-      expression = base ? base + value : value === "-" ? "-" : "";
-    }
-  }
-
-  else if (value === "%" || value === "±") {
-    const match = expression.match(
-      /(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i
-    );
-
-    if (match) {
-      let prefix = expression.slice(0, match.index);
-      let num = match[0];
-
-      if (value === "%") {
-        num = String(Number((Number(num) / 100).toPrecision(12)));
-      } else {
-        if (prefix.endsWith("-") &&
-            (prefix.length === 1 ||
-            /[+\-*/]$/.test(prefix.slice(0, -1)))) {
-          prefix = prefix.slice(0, -1);
-        } else {
-          prefix += "-";
-        }
+      if (base && !base.endsWith("(")) {
+        expression = base + key;
       }
-
-      expression = prefix + num;
-      lastFormula = "";
-      finished = false;
     }
   }
 
-  else if (value === "=") {
-    if (!expression || finished) return;
+  else if (["(", "π", "e", "answer"].includes(key)) {
+    begin(true);
 
-    lastFormula = expression + " =";
+    if (lastOperandStart() >= 0) expression += "*";
 
-    try {
-      expression = calculate(expression);
-    } catch {
-      expression = "Fehler";
+    expression += key === "answer" ? "Ans" : key;
+  }
+
+  else if (key === ")") {
+    begin();
+
+    const open = (expression.match(/\(/g) || []).length;
+    const close = (expression.match(/\)/g) || []).length;
+
+    if (open > close && lastOperandStart() >= 0) {
+      expression += ")";
     }
+  }
 
-    finished = true;
+  else if (["sqrt", "cbrt", "sin", "cos", "tan", "log", "ln"].includes(key)) {
+    begin();
+
+    const start = lastOperandStart();
+
+    if (start >= 0) {
+      expression = expression.slice(0, start) +
+        key + "(" + expression.slice(start) + ")";
+    } else {
+      expression += key + "(";
+    }
+  }
+
+  else if (["square", "cube", "factorial", "%", "±", "reciprocal"].includes(key)) {
+    begin();
+
+    const start = lastOperandStart();
+
+    if (start >= 0) {
+      const prefix = expression.slice(0, start);
+      let value = expression.slice(start);
+
+      if (key === "±") {
+        value = value.startsWith("-")
+          ? value.slice(1)
+          : "-" + value;
+
+        expression = prefix + value;
+      } else if (key === "reciprocal") {
+        expression = prefix + "(1/(" + value + "))";
+      } else {
+        const suffix = {
+          square: "²",
+          cube: "³",
+          factorial: "!",
+          "%": "%"
+        }[key];
+
+        if (key !== "%" && value.startsWith("-")) {
+          value = "(" + value + ")";
+        }
+
+        expression = prefix + value + suffix;
+      }
+    }
+  }
+
+  else if (key === "=") {
+    calculateResult();
+  }
+
+  else if (key === "fractionToggle") {
+    if (!finished) calculateResult();
+
+    if (finished && !failed) {
+      showFraction = !showFraction;
+    }
   }
 
   updateDisplay();
 }
 
-buttons.forEach(button => {
+document.querySelectorAll(".keypads button").forEach(button => {
   button.addEventListener("click", () => {
-    handle(button.textContent.trim());
+    handle(button.dataset.key || button.textContent.trim());
   });
 });
 
@@ -205,23 +515,18 @@ document.addEventListener("keydown", event => {
     "Backspace": "⌫",
     "Escape": "C",
     "Delete": "C",
-    "*": "×",
-    "/": "÷",
-    "-": "−",
-    ".": ","
+    ".": ",",
+    "!": "factorial"
   };
 
-  const value = keys[event.key] || event.key;
+  const key = keys[event.key] || event.key;
 
-  const button = Array.from(buttons).find(
-    b => b.textContent.trim() === value
-  );
-
-  if (button) {
+  if (/^[0-9]$/.test(key) ||
+      ["+", "-", "*", "/", "^", "%", "(", ")", ",",
+       "=", "C", "⌫", "factorial"].includes(key)) {
     event.preventDefault();
-    button.click();
+    handle(key);
   }
 });
 
 updateDisplay();
-999999999999999
