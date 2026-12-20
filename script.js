@@ -106,3 +106,28 @@ if (value === "⌫") {
     updateDisplay();
   });
 });
+document.addEventListener("keydown", event => {
+  if (event.ctrlKey || event.altKey || event.metaKey) return;
+
+  const keys = {
+    "Enter": "=",
+    "Backspace": "⌫",
+    "Escape": "C",
+    "Delete": "C",
+    "*": "×",
+    "/": "÷",
+    "-": "−",
+    ".": ","
+  };
+
+  const value = keys[event.key] || event.key;
+
+  const button = Array.from(buttons).find(
+    b => b.textContent.trim() === value
+  );
+
+  if (button) {
+    event.preventDefault();
+    button.click();
+  }
+});
