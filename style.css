@@ -60,7 +60,7 @@ button:nth-child(-n+3) {
 }
 
 button:nth-child(17) {
-  grid-column: span 2;
+  grid-column: span 1;
 }
 
 button:last-child {
