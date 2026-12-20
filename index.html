@@ -1,45 +1,76 @@
- 
 <!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Taschenrechner</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Wissenschaftlicher Taschenrechner</title>
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
   <div class="calculator">
-    <input id="display" value="0" readonly>
 
-    <div class="buttons">
-      <button>C</button>
-      <button>±</button>
-      <button>%</button>
-      <button>÷</button>
+    <input id="display" value="0" aria-label="Rechenanzeige" readonly>
 
-      <button>7</button>
-      <button>8</button>
-      <button>9</button>
-      <button>×</button>
+    <div class="keypads">
 
-      <button>4</button>
-      <button>5</button>
-      <button>6</button>
-      <button>−</button>
+      <div class="scientific">
+        <button id="angleMode" data-key="angle">DEG</button>
+        <button data-key="fractionToggle">S↔D</button>
+        <button data-key="(">(</button>
+        <button data-key=")">)</button>
 
-      <button>1</button>
-      <button>2</button>
-      <button>3</button>
-      <button>+</button>
+        <button data-key="sin">sin</button>
+        <button data-key="cos">cos</button>
+        <button data-key="tan">tan</button>
+        <button data-key="π">π</button>
 
-      <button>0</button>
-      <button>,</button>
-     <button>⌫</button>
-      <button>=</button>
+        <button data-key="log">log</button>
+        <button data-key="ln">ln</button>
+        <button data-key="e">e</button>
+        <button data-key="factorial">x!</button>
+
+        <button data-key="sqrt">√</button>
+        <button data-key="cbrt">∛</button>
+        <button data-key="square">x²</button>
+        <button data-key="cube">x³</button>
+
+        <button data-key="fraction">a/b</button>
+        <button data-key="power">xʸ</button>
+        <button data-key="reciprocal">1/x</button>
+        <button data-key="answer">Ans</button>
+      </div>
+
+      <div class="buttons">
+        <button>C</button>
+        <button>±</button>
+        <button>%</button>
+        <button>÷</button>
+
+        <button>7</button>
+        <button>8</button>
+        <button>9</button>
+        <button>×</button>
+
+        <button>4</button>
+        <button>5</button>
+        <button>6</button>
+        <button>−</button>
+
+        <button>1</button>
+        <button>2</button>
+        <button>3</button>
+        <button>+</button>
+
+        <button>0</button>
+        <button>,</button>
+        <button>⌫</button>
+        <button>=</button>
+      </div>
+
     </div>
   </div>
 
-<script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
