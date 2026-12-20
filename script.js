@@ -1,111 +1,202 @@
 const display = document.getElementById("display");
-const buttons = document.querySelectorAll("button");
+const buttons = document.querySelectorAll(".buttons button");
 
-let current = "0";
-let previous = null;
-let operator = null;
-let newNumber = false;
+let expression = "";
+let lastFormula = "";
+let finished = false;
 
-function updateDisplay() {
-  display.value = current.replace(".", ",");
+const formulaLine = document.createElement("div");
+formulaLine.style.cssText =
+  "color:#94a3b8;text-align:right;font-size:18px;margin-bottom:8px;overflow-wrap:anywhere;";
+
+display.before(formulaLine);
+
+function format(text) {
+  return text.replace(/\d+(?:\.\d*)?(?:e[+-]?\d+)?|[+\-*/]/gi, token => {
+    const signs = {
+      "+": " + ",
+      "-": " − ",
+      "*": " × ",
+      "/": " ÷ "
+    };
+
+    return signs[token] || token.replace(".", ",");
+  }).trim();
 }
 
-function calculate() {
-  const a = Number(previous);
-  const b = Number(current);
-  let result;
+function updateDisplay() {
+  formulaLine.textContent = format(lastFormula);
+  formulaLine.hidden = !lastFormula;
 
-  switch (operator) {
-    case "+": result = a + b; break;
-    case "−": result = a - b; break;
-    case "×": result = a * b; break;
-    case "÷": result = a / b; break;
+  display.value = format(expression || "0");
+  display.style.fontSize =
+    display.value.length > 12 ? "25px" : "40px";
+
+  display.scrollLeft = display.scrollWidth;
+}
+
+function calculate(text) {
+  let index = 0;
+
+  function number() {
+    let sign = 1;
+
+    if (text[index] === "-") {
+      sign = -1;
+      index++;
+    }
+
+    const match = text.slice(index).match(
+      /^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/i
+    );
+
+    if (!match) throw new Error();
+
+    index += match[0].length;
+    return sign * Number(match[0]);
   }
 
-  current = Number.isFinite(result)
-    ? String(Number(result.toPrecision(12)))
-    : "Fehler";
+  function multiply() {
+    let result = number();
 
-  previous = null;
-  operator = null;
-  newNumber = true;
+    while (text[index] === "*" || text[index] === "/") {
+      const op = text[index++];
+      const next = number();
+
+      result = op === "*" ? result * next : result / next;
+    }
+
+    return result;
+  }
+
+  let result = multiply();
+
+  while (text[index] === "+" || text[index] === "-") {
+    const op = text[index++];
+    const next = multiply();
+
+    result = op === "+" ? result + next : result - next;
+  }
+
+  if (index !== text.length || !Number.isFinite(result)) {
+    throw new Error();
+  }
+
+  return String(Number(result.toPrecision(12)));
+}
+
+function clear() {
+  expression = "";
+  lastFormula = "";
+  finished = false;
+}
+
+function handle(value) {
+  const signs = {
+    "×": "*",
+    "÷": "/",
+    "−": "-"
+  };
+
+  value = signs[value] || value;
+
+  if (value === "C") {
+    clear();
+  }
+
+  else if (value === "⌫") {
+    if (expression === "Fehler") {
+      clear();
+    } else {
+      expression = expression.slice(0, -1);
+      lastFormula = "";
+      finished = false;
+    }
+  }
+
+  else if (/^\d$/.test(value) || value === ",") {
+    if (finished) clear();
+
+    if (value === ",") {
+      const last = expression.match(/\d*\.?\d+\.?$/);
+
+      if (last && last[0].includes(".")) return;
+
+      if (!expression || /[+\-*/]$/.test(expression)) {
+        expression += "0";
+      }
+
+      expression += ".";
+    } else {
+      expression += value;
+    }
+  }
+
+  else if (["+", "-", "*", "/"].includes(value)) {
+    if (expression === "Fehler") clear();
+
+    lastFormula = "";
+    finished = false;
+
+    if (!expression) {
+      if (value === "-") expression = "-";
+    } else {
+      const base = expression.replace(/[+\-*/]+$/, "");
+
+      expression = base ? base + value : value === "-" ? "-" : "";
+    }
+  }
+
+  else if (value === "%" || value === "±") {
+    const match = expression.match(
+      /(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i
+    );
+
+    if (match) {
+      let prefix = expression.slice(0, match.index);
+      let num = match[0];
+
+      if (value === "%") {
+        num = String(Number((Number(num) / 100).toPrecision(12)));
+      } else {
+        if (prefix.endsWith("-") &&
+            (prefix.length === 1 ||
+            /[+\-*/]$/.test(prefix.slice(0, -1)))) {
+          prefix = prefix.slice(0, -1);
+        } else {
+          prefix += "-";
+        }
+      }
+
+      expression = prefix + num;
+      lastFormula = "";
+      finished = false;
+    }
+  }
+
+  else if (value === "=") {
+    if (!expression || finished) return;
+
+    lastFormula = expression + " =";
+
+    try {
+      expression = calculate(expression);
+    } catch {
+      expression = "Fehler";
+    }
+
+    finished = true;
+  }
+
+  updateDisplay();
 }
 
 buttons.forEach(button => {
   button.addEventListener("click", () => {
-    const value = button.textContent.trim();
-
-    if (value === "C") {
-      current = "0";
-      previous = null;
-      operator = null;
-      newNumber = false;
-    }
-
-    else if (/^[0-9]$/.test(value)) {
-      if (current === "0" || newNumber || current === "Fehler") {
-        current = value;
-        newNumber = false;
-      } else {
-        current += value;
-      }
-    }
-
-    else if (value === ",") {
-      if (newNumber || current === "Fehler") {
-        current = "0";
-        newNumber = false;
-      }
-      if (!current.includes(".")) {
-        current += ".";
-      }
-    }
-
-    else if (value === "±") {
-      if (current !== "Fehler") {
-        current = String(Number(current) * -1);
-      }
-    }
-
-    else if (value === "%") {
-      if (current !== "Fehler") {
-        current = String(Number(current) / 100);
-      }
-    }
-
-    else if (["+", "−", "×", "÷"].includes(value)) {
-      if (current === "Fehler") return;
-
-      if (operator !== null && !newNumber) {
-        calculate();
-      }
-
-      if (current !== "Fehler") {
-        previous = current;
-        operator = value;
-        newNumber = true;
-      }
-    }
-
-    else if (value === "=") {
-      if (operator !== null) {
-        calculate();
-      }
-    }
-if (value === "⌫") {
-  if (!newNumber || operator === null) {
-    current = current.slice(0, -1);
-
-    if (current === "" || current === "-") {
-      current = "0";
-    }
-
-    newNumber = false;
-  }
-}
-    updateDisplay();
+    handle(button.textContent.trim());
   });
 });
+
 document.addEventListener("keydown", event => {
   if (event.ctrlKey || event.altKey || event.metaKey) return;
 
@@ -131,3 +222,6 @@ document.addEventListener("keydown", event => {
     button.click();
   }
 });
+
+updateDisplay();
+999999999999999
