@@ -446,3 +446,141 @@ body.light-mode #languageSelect {
 #historyList {
   direction: ltr;
 }
+/* Einstellungen */
+
+#settingsToolbar {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 8px;
+}
+
+#settingsToolbar #languageControl {
+  grid-column: auto;
+}
+
+#converterNav #settingsButton {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 24px;
+  background: var(--calc-accent, #5145ac);
+  color: white;
+  border-radius: 12px;
+}
+
+#settingsDialog {
+  width: min(92vw, 400px);
+  max-height: 90vh;
+  overflow: auto;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #43516c;
+  border-radius: 20px;
+  background: #202b42;
+  color: white;
+  color-scheme: dark;
+  box-sizing: border-box;
+}
+
+#settingsDialog[open] {
+  display: grid;
+  gap: 12px;
+}
+
+#settingsDialog::backdrop {
+  background: #0009;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-header h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+#settingsClose {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  background: #34445c;
+  color: white;
+  font-size: 24px;
+}
+
+#settingsDialog label {
+  font-size: 15px;
+}
+
+#settingsDialog select {
+  width: 100%;
+  height: 45px;
+  border: 1px solid #43516c;
+  border-radius: 10px;
+  background: #303b55;
+  color: white;
+  padding: 8px;
+  font-size: 16px;
+}
+
+#settingsReset {
+  width: 100%;
+  height: 44px;
+  background: var(--calc-accent, #5145ac);
+  color: white;
+  border-radius: 10px;
+  font-size: 15px;
+  margin-top: 8px;
+}
+
+#settingsExtras:empty {
+  display: none;
+}
+
+/* Light Mode */
+
+body.light-mode #settingsDialog {
+  background: white;
+  color: #172033;
+  color-scheme: light;
+  border-color: #cbd5e1;
+}
+
+body.light-mode #settingsDialog select {
+  background: #f1f5f9;
+  color: #172033;
+  border-color: #cbd5e1;
+}
+
+body.light-mode #settingsClose {
+  background: #dce4ef;
+  color: #172033;
+}
+
+/* Persönliches Design */
+
+.calc-key-v2 {
+  border-radius: var(--calc-radius, 14px);
+  font-size: calc(clamp(14px, 3.8vw, 22px) * var(--calc-font-scale, 1));
+}
+
+#display {
+  font-size: calc(32px * var(--calc-font-scale, 1));
+}
+
+.calc-key-v2[data-kind="operator"],
+body.light-mode .calc-key-v2[data-kind="operator"],
+#converterNav button[aria-pressed="true"],
+body.light-mode #converterNav button[aria-pressed="true"],
+#converterSwap,
+.extra-converter-view button {
+  background: var(--calc-accent, #5145ac);
+  color: white;
+}
