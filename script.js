@@ -603,7 +603,7 @@ if (historyList && clearHistoryButton) {
   };
 
   clearHistoryButton.addEventListener("click", () => {
-    if (confirm("Gesamten Verlauf löschen?")) {
+   if (confirm(window.calculatorTranslate?.("Gesamten Verlauf löschen?") || "Gesamten Verlauf löschen?")) {
       calcHistory = [];
       saveHistory();
     }
