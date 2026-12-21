@@ -1423,3 +1423,110 @@ if (themeButton) {
   setTimeout(() => {
     loadRates().catch(() => {});
   }, 0); })();
+// Rechenspeicher
+(() => {
+  const storageKey = "calculatorMemory";
+  let memory = 0;
+
+  try {
+    const saved = Number(localStorage.getItem(storageKey));
+    if (Number.isFinite(saved)) memory = saved;
+  } catch {}
+
+  const panel = document.createElement("div");
+  panel.id = "memoryPanel";
+
+  panel.innerHTML = `
+    <div id="memoryValue" aria-live="polite"></div>
+
+    <div id="memoryButtons">
+      <button type="button" class="calc-key-v2" data-memory="MC">MC</button>
+      <button type="button" class="calc-key-v2" data-memory="MR">MR</button>
+      <button type="button" class="calc-key-v2" data-memory="M+">M+</button>
+      <button type="button" class="calc-key-v2" data-memory="M-">M−</button>
+    </div>
+  `;
+
+  display.after(panel);
+
+  function updateMemory() {
+    document.getElementById("memoryValue")
+      .textContent = "M = " + format(String(memory));
+
+    try {
+      localStorage.setItem(storageKey, String(memory));
+    } catch {}
+  }
+
+  function currentValue() {
+    if (failed) return null;
+
+    if (!finished) {
+      if (!expression) return 0;
+
+      const equal = document.querySelector(
+        '.calc-pad-v2 [data-kind="equal"]'
+      );
+
+      if (!equal) return null;
+      equal.click();
+    }
+
+    if (failed || !finished) return null;
+
+    return Number.isFinite(answer) ? answer : null;
+  }
+
+  panel.querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", event => {
+      event.stopPropagation();
+
+      const action = button.dataset.memory;
+
+      if (action === "MC") {
+        memory = 0;
+      }
+
+      if (action === "MR") {
+        const value = String(memory);
+
+        if (
+          !finished &&
+          !failed &&
+          /[+\-*/^(]$/.test(expression.trim())
+        ) {
+          expression += memory < 0
+            ? "(" + value + ")"
+            : value;
+        } else {
+          expression = value;
+        }
+
+        finished = false;
+        failed = false;
+        showFraction = false;
+        lastFormula = "";
+
+        updateDisplay();
+      }
+
+      if (action === "M+" || action === "M-") {
+        const value = currentValue();
+
+        if (value !== null) {
+          const next = action === "M+"
+            ? memory + value
+            : memory - value;
+
+          if (Number.isFinite(next)) {
+            memory = Number(next.toPrecision(14));
+          }
+        }
+      }
+
+      updateMemory();
+    });
+  });
+
+  updateMemory();
+})();
