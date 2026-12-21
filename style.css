@@ -584,3 +584,63 @@ body.light-mode #converterNav button[aria-pressed="true"],
   background: var(--calc-accent, #5145ac);
   color: white;
 }
+/* Tastentöne und Vibration */
+
+#settingsExtras {
+  display: grid;
+  gap: 10px;
+}
+
+.feedback-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  background: #303b55;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.feedback-row input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  flex-shrink: 0;
+  background: #64748b;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.feedback-row input::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.feedback-row input:checked {
+  background: var(--calc-accent, #5145ac);
+}
+
+.feedback-row input:checked::before {
+  transform: translateX(20px);
+}
+
+.feedback-row input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+body.light-mode .feedback-row {
+  background: #e2e8f0;
+  color: #172033;
+}
