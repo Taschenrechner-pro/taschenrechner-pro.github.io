@@ -530,3 +530,84 @@ document.addEventListener("keydown", event => {
 });
 
 updateDisplay();
+const historyList = document.getElementById("historyList");
+const clearHistoryButton = document.getElementById("clearHistory");
+
+if (historyList && clearHistoryButton) {
+  const historyKey = "taschenrechner-verlauf";
+  let calcHistory = [];
+
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(historyKey) || "[]"
+    );
+
+    if (Array.isArray(saved)) {
+      calcHistory = saved.filter(
+        entry => typeof entry === "string"
+      ).slice(0, 50);
+    }
+  } catch {
+    calcHistory = [];
+  }
+
+  function renderHistory() {
+    historyList.replaceChildren();
+
+    if (calcHistory.length === 0) {
+      const item = document.createElement("li");
+      item.textContent = "Noch keine Rechnungen";
+      historyList.appendChild(item);
+    }
+
+    calcHistory.forEach(entry => {
+      const item = document.createElement("li");
+      item.textContent = entry;
+      historyList.appendChild(item);
+    });
+  }
+
+  function saveHistory() {
+    try {
+      localStorage.setItem(
+        historyKey,
+        JSON.stringify(calcHistory)
+      );
+    } catch {
+      console.warn("Verlauf konnte nicht gespeichert werden.");
+    }
+
+    renderHistory();
+  }
+
+  const originalCalculateResult = calculateResult;
+
+  calculateResult = function() {
+    const shouldSave = expression !== "" && !finished;
+
+    originalCalculateResult();
+
+    if (shouldSave && finished && !failed) {
+      const result = String(
+        Number(answer.toPrecision(14))
+      ).replace(".", ",");
+
+      calcHistory.unshift(
+        format(lastFormula) + " " + result
+      );
+
+      calcHistory = calcHistory.slice(0, 50);
+
+      saveHistory();
+    }
+  };
+
+  clearHistoryButton.addEventListener("click", () => {
+    if (confirm("Gesamten Verlauf löschen?")) {
+      calcHistory = [];
+      saveHistory();
+    }
+  });
+
+  renderHistory();
+}
