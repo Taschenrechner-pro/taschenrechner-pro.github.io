@@ -708,3 +708,85 @@ body.light-mode #memoryValue {
 .calculator.converter-open #memoryPanel {
   display: none !important;
 }
+/* Umrechner-Kachelmenü */
+
+#converterPanel.converter-menu-open > :not(#converterMenu) {
+  display: none !important;
+}
+
+#converterPanel:not(.converter-menu-open) > #converterMenu {
+  display: none !important;
+}
+
+#converterPanel.converter-menu-open > #converterMenu {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 10px;
+}
+
+#converterPanel:has(#converterMenu) > #converterCategory,
+#converterPanel:has(#converterMenu) > label[for="converterCategory"] {
+  display: none !important;
+}
+
+#converterPanel .converter-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 76px;
+  height: auto;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  background: #303b55;
+  color: white;
+  border: 1px solid #43516c;
+  border-radius: var(--calc-radius, 14px);
+  text-align: start;
+  font-size: calc(14px * var(--calc-font-scale, 1));
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.converter-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  background: var(--calc-accent, #5145ac);
+  color: white;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+#converterPanel:not(.converter-menu-open) > #converterMenuHeader {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+#converterMenuTitle {
+  font-size: 19px;
+  margin: 0;
+}
+
+#converterPanel #converterMenuBack {
+  width: auto;
+  min-height: 40px;
+  padding: 8px 14px;
+  background: var(--calc-accent, #5145ac);
+  color: white;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+body.light-mode #converterPanel .converter-tile {
+  background: #e2e8f0;
+  color: #172033;
+  border-color: #cbd5e1;
+}
