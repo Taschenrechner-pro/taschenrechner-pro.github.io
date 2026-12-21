@@ -405,3 +405,44 @@ body.light-mode .extra-converter-result {
 body.light-mode .extra-converter-view small {
   color: #475569;
 }
+/* Sprachauswahl */
+
+#languageControl {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+#languageSelect {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #43516c;
+  border-radius: 12px;
+  background: #303b55;
+  color: white;
+  font-size: 15px;
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+body.light-mode #languageSelect {
+  background: #e2e8f0;
+  color: #172033;
+  border-color: #cbd5e1;
+  color-scheme: light;
+}
+
+#converterNav button {
+  min-width: 0;
+  white-space: normal;
+}
+
+/* Rechentasten bleiben immer gleich angeordnet */
+
+.calc-pad-v2,
+#display,
+#historyList {
+  direction: ltr;
+}
