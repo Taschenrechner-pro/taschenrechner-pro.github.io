@@ -655,3 +655,17 @@ body.light-mode .feedback-row {
 #settingsDialog button:focus:not(:focus-visible) {
   outline: none;
 }
+/* Touch-Markierungen deaktivieren */
+
+.calculator,
+.calculator *,
+#settingsDialog,
+#settingsDialog * {
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+.calc-key-v2 {
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
