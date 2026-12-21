@@ -234,3 +234,164 @@
   updateLanguage();
   applySettings();
 })();
+// Tastentöne und Vibration
+(() => {
+  const extras = document.getElementById("settingsExtras");
+  if (!extras) return;
+
+  const key = "calculatorFeedback";
+
+  let feedback = {
+    sound: false,
+    vibration: false
+  };
+
+  try {
+    Object.assign(
+      feedback,
+      JSON.parse(localStorage.getItem(key) || "{}")
+    );
+  } catch {}
+
+  extras.innerHTML = `
+    <label class="feedback-row">
+      <span id="soundLabel">Tastentöne</span>
+      <input type="checkbox" id="soundToggle">
+    </label>
+
+    <label class="feedback-row">
+      <span id="vibrationLabel">Vibration</span>
+      <input type="checkbox" id="vibrationToggle">
+    </label>
+  `;
+
+  const sound = document.getElementById("soundToggle");
+  const vibration = document.getElementById("vibrationToggle");
+
+  sound.checked = feedback.sound;
+  vibration.checked = feedback.vibration;
+
+  if (typeof navigator.vibrate !== "function") {
+    vibration.disabled = true;
+    vibration.checked = false;
+  }
+
+  function save() {
+    feedback.sound = sound.checked;
+    feedback.vibration = vibration.checked;
+
+    try {
+      localStorage.setItem(key, JSON.stringify(feedback));
+    } catch {}
+  }
+
+  let audioContext;
+
+  async function playSound() {
+    try {
+      const Audio = window.AudioContext ||
+                    window.webkitAudioContext;
+
+      if (!Audio) return;
+
+      if (!audioContext) {
+        audioContext = new Audio();
+      }
+
+      if (audioContext.state === "suspended") {
+        await audioContext.resume();
+      }
+
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const now = audioContext.currentTime;
+
+      oscillator.type = "sine";
+      oscillator.frequency.value = 750;
+
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001, now + 0.045
+      );
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+
+      oscillator.start(now);
+      oscillator.stop(now + 0.05);
+    } catch {}
+  }
+
+  function vibrate() {
+    try {
+      navigator.vibrate?.(15);
+    } catch {}
+  }
+
+  sound.addEventListener("change", () => {
+    save();
+    if (sound.checked) playSound();
+  });
+
+  vibration.addEventListener("change", () => {
+    save();
+    if (vibration.checked) vibrate();
+  });
+
+  document.addEventListener("click", event => {
+    if (!event.isTrusted) return;
+
+    if (!event.target.closest?.(".calc-key-v2")) {
+      return;
+    }
+
+    if (feedback.sound) playSound();
+    if (feedback.vibration) vibrate();
+  }, true);
+
+  document.getElementById("settingsReset")
+    ?.addEventListener("click", () => {
+      sound.checked = false;
+      vibration.checked = false;
+      save();
+    });
+
+  // Übersetzungen
+
+  const translations = {
+    de: ["Tastentöne", "Vibration"],
+    en: ["Key sounds", "Vibration"],
+    ar: ["أصوات الأزرار", "الاهتزاز"],
+    tr: ["Tuş sesleri", "Titreşim"],
+    fr: ["Sons des touches", "Vibration"],
+    es: ["Sonidos de teclas", "Vibración"],
+    it: ["Suoni dei tasti", "Vibrazione"],
+    pt: ["Sons das teclas", "Vibração"],
+    ru: ["Звуки клавиш", "Вибрация"],
+    zh: ["按键音", "振动"],
+    ja: ["キー操作音", "振動"],
+    hi: ["बटन की आवाज़", "कंपन"],
+    ko: ["버튼 소리", "진동"]
+  };
+
+  function updateFeedbackLanguage() {
+    const lang = document.documentElement.lang
+      .split("-")[0];
+
+    const words = translations[lang] || translations.en;
+
+    document.getElementById("soundLabel")
+      .textContent = words[0];
+
+    document.getElementById("vibrationLabel")
+      .textContent = words[1];
+  }
+
+  new MutationObserver(updateFeedbackLanguage)
+    .observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"]
+    });
+
+  updateFeedbackLanguage();
+})();
