@@ -810,3 +810,211 @@ if (themeButton) {
   oldPad.hidden = true;
   pageToggle.hidden = true;
 })();
+// Einheitenumrechner
+(() => {
+  const panel = document.getElementById("converterPanel");
+  const nav = document.getElementById("converterNav");
+
+  if (!panel || !nav) return;
+
+  const calculator = panel.closest(".calculator");
+  const category = document.getElementById("converterCategory");
+  const input = document.getElementById("converterInput");
+  const from = document.getElementById("converterFrom");
+  const to = document.getElementById("converterTo");
+  const result = document.getElementById("converterResult");
+  const swap = document.getElementById("converterSwap");
+
+  const calculatorTab = document.getElementById("calculatorTab");
+  const converterTab = document.getElementById("converterTab");
+
+  const units = {
+    length: {
+      "km": 1000,
+      "m": 1,
+      "dm": 0.1,
+      "cm": 0.01,
+      "mm": 0.001,
+      "µm": 0.000001,
+      "Zoll": 0.0254,
+      "Fuß": 0.3048,
+      "Yard": 0.9144,
+      "Meile": 1609.344
+    },
+
+    mass: {
+      "kg": 1,
+      "g": 0.001,
+      "mg": 0.000001,
+      "µg": 0.000000001,
+      "t": 1000,
+      "lb": 0.45359237,
+      "oz": 0.028349523125
+    },
+
+    temperature: {
+      "°C": 1,
+      "°F": 1,
+      "K": 1
+    },
+
+    time: {
+      "h": 3600,
+      "min": 60,
+      "s": 1,
+      "ms": 0.001,
+      "Tag": 86400,
+      "Woche": 604800
+    },
+
+    area: {
+      "m²": 1,
+      "cm²": 0.0001,
+      "mm²": 0.000001,
+      "dm²": 0.01,
+      "km²": 1000000,
+      "ha": 10000
+    },
+
+    volume: {
+      "l": 1,
+      "ml": 0.001,
+      "cl": 0.01,
+      "dl": 0.1,
+      "m³": 1000,
+      "cm³": 0.001
+    },
+
+    speed: {
+      "km/h": 1 / 3.6,
+      "m/s": 1,
+      "mph": 0.44704,
+      "Knoten": 1852 / 3600
+    },
+
+    data: {
+      "GB": 1000000000,
+      "MB": 1000000,
+      "kB": 1000,
+      "TB": 1000000000000,
+      "Byte": 1,
+      "Bit": 0.125,
+      "KiB": 1024,
+      "MiB": 1048576,
+      "GiB": 1073741824
+    }
+  };
+
+  function updateUnits() {
+    from.replaceChildren();
+    to.replaceChildren();
+
+    Object.keys(units[category.value]).forEach(unit => {
+      from.add(new Option(unit, unit));
+      to.add(new Option(unit, unit));
+    });
+
+    from.selectedIndex = 0;
+    to.selectedIndex = 1;
+
+    convert();
+  }
+
+  function convert() {
+    const text = input.value.trim().replace(",", ".");
+    const value = Number(text);
+
+    if (text === "" || !Number.isFinite(value)) {
+      result.textContent = "—";
+      return;
+    }
+
+    let converted;
+
+    if (category.value === "temperature") {
+      let celsius = value;
+
+      if (from.value === "°F") {
+        celsius = (value - 32) * 5 / 9;
+      }
+
+      if (from.value === "K") {
+        celsius = value - 273.15;
+      }
+
+      converted = celsius;
+
+      if (to.value === "°F") {
+        converted = celsius * 9 / 5 + 32;
+      }
+
+      if (to.value === "K") {
+        converted = celsius + 273.15;
+      }
+
+    } else {
+      const currentUnits = units[category.value];
+
+      converted = value *
+        currentUnits[from.value] /
+        currentUnits[to.value];
+    }
+
+    if (!Number.isFinite(converted)) {
+      result.textContent = "Fehler";
+      return;
+    }
+
+    result.textContent =
+      converted.toLocaleString("de-DE", {
+        maximumSignificantDigits: 12
+      }) + " " + to.value;
+  }
+
+  function switchView(open) {
+    calculator.classList.toggle("converter-open", open);
+
+    panel.hidden = !open;
+
+    calculatorTab.setAttribute(
+      "aria-pressed", String(!open)
+    );
+
+    converterTab.setAttribute(
+      "aria-pressed", String(open)
+    );
+  }
+
+  calculatorTab.addEventListener("click", () => {
+    switchView(false);
+  });
+
+  converterTab.addEventListener("click", () => {
+    switchView(true);
+  });
+
+  category.addEventListener("change", updateUnits);
+  input.addEventListener("input", convert);
+  from.addEventListener("change", convert);
+  to.addEventListener("change", convert);
+
+  swap.addEventListener("click", () => {
+    const previous = from.value;
+    from.value = to.value;
+    to.value = previous;
+    convert();
+  });
+
+  calculator.addEventListener("keydown", event => {
+    if (
+      calculator.classList.contains("converter-open") ||
+      nav.contains(event.target)
+    ) {
+      event.stopPropagation();
+    }
+  });
+
+  updateUnits();
+  nav.hidden = false;
+  switchView(false);
+})();
