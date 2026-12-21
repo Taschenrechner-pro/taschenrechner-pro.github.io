@@ -1018,3 +1018,355 @@ if (themeButton) {
   nav.hidden = false;
   switchView(false);
 })();
+// Weitere sechs Umrechner
+(() => {
+  const panel = document.getElementById("converterPanel");
+  const category = document.getElementById("converterCategory");
+
+  if (!panel || !category) return;
+
+  const extraCategories = {
+    currency: "Währung",
+    finance: "Finanzen",
+    date: "Datum",
+    discount: "Rabatt",
+    bases: "Zahlensysteme",
+    bmi: "BMI"
+  };
+
+  const oldFields = [...panel.children].filter(
+    el => el !== category &&
+    el.getAttribute("for") !== "converterCategory"
+  );
+
+  const extra = document.createElement("div");
+  extra.id = "extraConverter";
+  extra.hidden = true;
+  panel.appendChild(extra);
+
+  Object.entries(extraCategories).forEach(([key, name]) => {
+    category.add(new Option(name, key));
+  });
+
+  function number(input) {
+    const text = input.value.trim().replace(",", ".");
+    return text === "" ? NaN : Number(text);
+  }
+
+  function format(value) {
+    return Number.isFinite(value)
+      ? value.toLocaleString("de-DE", {
+          maximumSignificantDigits: 12
+        })
+      : "Ungültige Eingabe";
+  }
+
+  function money(value) {
+    return Number.isFinite(value)
+      ? value.toLocaleString("de-DE", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }) + " €"
+      : "Ungültige Eingabe";
+  }
+
+  let rateCache = null;
+  let cacheTime = 0;
+
+  async function loadRates() {
+    if (rateCache && Date.now() - cacheTime < 1800000) {
+      return rateCache;
+    }
+
+    const response = await fetch(
+      "https://api.frankfurter.dev/v2/rates?base=EUR"
+    );
+
+    if (!response.ok) throw new Error("Keine Kurse");
+
+    const data = await response.json();
+
+    const rates = {
+      EUR: { rate: 1, date: "" }
+    };
+
+    for (const row of data) {
+      if (
+        /^[A-Z]{3}$/.test(row.quote) &&
+        Number.isFinite(row.rate) &&
+        row.rate > 0
+      ) {
+        rates[row.quote] = {
+          rate: row.rate,
+          date: row.date
+        };
+      }
+    }
+
+    if (Object.keys(rates).length < 2) {
+      throw new Error("Keine Kurse");
+    }
+
+    rateCache = rates;
+    cacheTime = Date.now();
+
+    return rates;
+  }
+
+  function renderExtra() {
+    const type = category.value;
+    const special = type in extraCategories;
+
+    oldFields.forEach(el => {
+      el.hidden = special;
+    });
+
+    extra.hidden = !special;
+    extra.replaceChildren();
+
+    if (!special) return;
+
+    const view = document.createElement("div");
+    view.className = "extra-converter-view";
+    extra.appendChild(view);
+
+    const result = document.createElement("output");
+    result.className = "extra-converter-result";
+    result.setAttribute("aria-live", "polite");
+
+    function field(name, type, value, options = []) {
+      const label = document.createElement("label");
+      label.textContent = name;
+
+      const input = document.createElement(
+        type === "select" ? "select" : "input"
+      );
+
+      if (type === "select") {
+        options.forEach(([key, text]) => {
+          input.add(new Option(text, key));
+        });
+      } else {
+        input.type = type === "decimal" ? "text" : type;
+
+        if (type === "decimal") {
+          input.inputMode = "decimal";
+        }
+      }
+
+      input.value = value;
+      input.id = "extraField" + view.children.length;
+      label.htmlFor = input.id;
+
+      view.append(label, input);
+      return input;
+    }
+
+    function bind(inputs, calculate) {
+      inputs.forEach(input => {
+        input.addEventListener("input", calculate);
+        input.addEventListener("change", calculate);
+      });
+
+      calculate();
+    }
+
+    // Rabatt
+    if (type === "discount") {
+      const price = field("Originalpreis (€)", "decimal", "100");
+      const discount = field("Rabatt (%)", "decimal", "20");
+
+      bind([price, discount], () => {
+        const p = number(price);
+        const d = number(discount);
+
+        if (!(p >= 0 && d >= 0 && d <= 100)) {
+          result.textContent = "Ungültige Eingabe";
+          return;
+        }
+
+        result.textContent =
+          "Endpreis: " + money(p * (1 - d / 100)) +
+          "\nErsparnis: " + money(p * d / 100);
+      });
+    }
+
+    // Finanzen
+    if (type === "finance") {
+      const start = field("Startkapital (€)", "decimal", "1000");
+      const rate = field("Zinsen pro Jahr (%)", "decimal", "3");
+      const years = field("Laufzeit (Jahre)", "decimal", "5");
+
+      bind([start, rate, years], () => {
+        const k = number(start);
+        const p = number(rate);
+        const n = number(years);
+
+        if (!(k >= 0 && p >= -100 &&
+              Number.isInteger(n) && n >= 0)) {
+          result.textContent = "Ungültige Eingabe";
+          return;
+        }
+
+        const end = k * Math.pow(1 + p / 100, n);
+
+        result.textContent =
+          "Endkapital: " + money(end) +
+          "\nZinsbetrag: " + money(end - k);
+      });
+    }
+
+    // Datum
+    if (type === "date") {
+      const start = field("Startdatum", "date", "");
+      const end = field("Enddatum", "date", "");
+
+      bind([start, end], () => {
+        const a = Date.parse(start.value + "T00:00:00Z");
+        const b = Date.parse(end.value + "T00:00:00Z");
+
+        const days = Math.abs(b - a) / 86400000;
+
+        result.textContent = Number.isFinite(days)
+          ? format(days) + " Tage"
+          : "Bitte zwei Daten auswählen";
+      });
+    }
+
+    // Zahlensysteme
+    if (type === "bases") {
+      const systems = [
+        ["2", "Binär"],
+        ["8", "Oktal"],
+        ["10", "Dezimal"],
+        ["16", "Hexadezimal"]
+      ];
+
+      const value = field("Zahl", "text", "10");
+      const from = field("Von", "select", "10", systems);
+      const to = field("Nach", "select", "2", systems);
+
+      bind([value, from, to], () => {
+        try {
+          const text = value.value.trim().toUpperCase();
+          const negative = text.startsWith("-");
+          const digits = negative ? text.slice(1) : text;
+          const base = Number(from.value);
+
+          if (!digits || digits.length > 256) throw Error();
+
+          let total = 0n;
+
+          for (const char of digits) {
+            const digit = "0123456789ABCDEF".indexOf(char);
+
+            if (digit < 0 || digit >= base) throw Error();
+
+            total = total * BigInt(base) + BigInt(digit);
+          }
+
+          if (negative) total = -total;
+
+          result.textContent =
+            total.toString(Number(to.value)).toUpperCase();
+
+        } catch {
+          result.textContent = "Ungültige Zahl";
+        }
+      });
+    }
+
+    // BMI
+    if (type === "bmi") {
+      const weight = field("Gewicht (kg)", "decimal", "");
+      const height = field("Größe (cm)", "decimal", "");
+
+      bind([weight, height], () => {
+        const w = number(weight);
+        const h = number(height) / 100;
+
+        result.textContent = w > 0 && h > 0
+          ? "BMI: " + format(Math.round(w / (h * h) * 10) / 10)
+          : "Bitte Werte eingeben";
+      });
+    }
+
+    // Währung
+    if (type === "currency") {
+      const amount = field("Betrag", "decimal", "1");
+      const from = field("Von", "select", "");
+      const to = field("Nach", "select", "");
+
+      const swap = document.createElement("button");
+      swap.type = "button";
+      swap.textContent = "⇅ Währungen tauschen";
+      view.appendChild(swap);
+
+      result.textContent = "Wechselkurse werden geladen...";
+
+      loadRates().then(rates => {
+        if (!view.isConnected) return;
+
+        const names = new Intl.DisplayNames(
+          ["de"], { type: "currency" }
+        );
+
+        Object.keys(rates).sort().forEach(code => {
+          const label = code + " – " + names.of(code);
+
+          from.add(new Option(label, code));
+          to.add(new Option(label, code));
+        });
+
+        from.value = "EUR";
+        to.value = rates.USD ? "USD" :
+          Object.keys(rates).find(code => code !== "EUR");
+
+        function convertCurrency() {
+          const value = number(amount);
+
+          if (!Number.isFinite(value)) {
+            result.textContent = "Ungültiger Betrag";
+            return;
+          }
+
+          const a = rates[from.value];
+          const b = rates[to.value];
+
+          const dates = [a.date, b.date].filter(Boolean).sort();
+
+          result.textContent =
+            format(value / a.rate * b.rate) + " " + to.value +
+            (dates.length ? "\nKursstand: " + dates[0] : "");
+        }
+
+        swap.addEventListener("click", () => {
+          const previous = from.value;
+          from.value = to.value;
+          to.value = previous;
+          convertCurrency();
+        });
+
+        bind([amount, from, to], convertCurrency);
+
+      }).catch(() => {
+        result.textContent =
+          "Keine Wechselkurse verfügbar. Internet prüfen.";
+      });
+
+      const source = document.createElement("small");
+      source.textContent = "Referenzkurse: Frankfurter";
+      view.appendChild(source);
+    }
+
+    view.appendChild(result);
+  }
+
+  category.addEventListener("change", event => {
+    if (category.value in extraCategories) {
+      event.stopImmediatePropagation();
+    }
+
+    renderExtra();
+  }, true);
+})();
