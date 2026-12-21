@@ -91,3 +91,35 @@ button:focus-visible {
   outline: 2px solid #93c5fd;
   outline-offset: 2px;
 }
+#historyPanel {
+  margin-top: 15px;
+  padding: 14px;
+  background: #101827;
+  border-radius: 12px;
+  color: white;
+}
+
+#historyPanel summary {
+  cursor: pointer;
+  font-size: 16px;
+}
+
+#historyList {
+  list-style: none;
+  padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+#historyList li {
+  padding: 12px 0;
+  border-bottom: 1px solid #34445c;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+#clearHistory {
+  background: #b91c1c;
+  height: 40px;
+  font-size: 14px;
+}
