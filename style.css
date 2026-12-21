@@ -123,3 +123,61 @@ button:focus-visible {
   height: 40px;
   font-size: 14px;
 }
+#themeToggle {
+  display: block;
+  width: auto;
+  height: 36px;
+  padding: 0 12px;
+  margin: 0 0 12px auto;
+  font-size: 14px;
+  background: #34445c;
+}
+
+body.light-mode {
+  background: #e9eef5;
+}
+
+body.light-mode .calculator {
+  background: #ffffff;
+  box-shadow: 0 15px 40px #0002;
+}
+
+body.light-mode #display {
+  background: #f1f5f9;
+  color: #172033;
+}
+
+body.light-mode .buttons button,
+body.light-mode .scientific button {
+  background: #dce4ef;
+  color: #172033;
+}
+
+body.light-mode .buttons button:nth-child(4n) {
+  background: #4f46e5;
+  color: white;
+}
+
+body.light-mode .buttons button:last-child {
+  background: #0f766e;
+  color: white;
+}
+
+body.light-mode #angleMode {
+  background: #0e7490;
+  color: white;
+}
+
+body.light-mode #themeToggle {
+  background: #dce4ef;
+  color: #172033;
+}
+
+body.light-mode #historyPanel {
+  background: #f1f5f9;
+  color: #172033;
+}
+
+body.light-mode #historyList li {
+  border-color: #cbd5e1;
+}
