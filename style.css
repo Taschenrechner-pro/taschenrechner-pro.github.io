@@ -181,3 +181,71 @@ body.light-mode #historyPanel {
 body.light-mode #historyList li {
   border-color: #cbd5e1;
 }
+/* Neues Taschenrechner-Design */
+
+.calculator {
+  width: min(100%, 440px);
+  max-width: 100%;
+}
+
+.calc-pad-v2 {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.calc-key-v2 {
+  width: 100%;
+  min-width: 0;
+  height: clamp(48px, 8vh, 70px);
+  padding: 0;
+  border: 1px solid #43516c;
+  border-radius: 14px;
+  background: #303b55;
+  color: white;
+  font-size: clamp(16px, 4vw, 22px);
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.calc-key-v2[data-kind="operator"] {
+  background: #5145ac;
+  color: white;
+}
+
+.calc-key-v2[data-kind="equal"] {
+  background: #0f766e;
+  color: white;
+}
+
+.calc-key-v2:active {
+  transform: scale(0.94);
+}
+
+body.light-mode .calc-key-v2 {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  color: #172033;
+}
+
+body.light-mode .calc-key-v2[data-kind="operator"] {
+  background: #5145ac;
+  color: white;
+}
+
+body.light-mode .calc-key-v2[data-kind="equal"] {
+  background: #0f766e;
+  color: white;
+}
+
+@media (max-width: 360px) {
+  .calc-pad-v2 {
+    gap: 7px;
+  }
+
+  .calc-key-v2 {
+    font-size: 15px;
+  }
+}
