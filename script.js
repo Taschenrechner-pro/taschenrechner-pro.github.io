@@ -1355,7 +1355,7 @@ if (themeButton) {
       });
 
       const source = document.createElement("small");
-      source.textContent = "Referenzkurse: Frankfurter";
+      source.hidden = true;
       view.appendChild(source);
     }
 
@@ -1369,4 +1369,57 @@ if (themeButton) {
 
     renderExtra();
   }, true);
-})();
+
+  // Wechselkurse zwischenspeichern
+  const currencyCacheKey = "calculatorCurrencyRates";
+
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(currencyCacheKey) || "null"
+    );
+
+    if (saved && saved.rates && saved.rates.EUR &&
+        Number.isFinite(saved.time)) {
+      rateCache = saved.rates;
+      cacheTime = saved.time;
+    }
+  } catch {}
+
+  const requestRates = loadRates;
+  let pendingRates = null;
+
+  loadRates = async function() {
+    if (rateCache && Date.now() - cacheTime < 1800000) {
+      return rateCache;
+    }
+
+    if (!pendingRates) {
+      pendingRates = requestRates()
+        .then(rates => {
+          try {
+            localStorage.setItem(
+              currencyCacheKey,
+              JSON.stringify({
+                rates: rates,
+                time: cacheTime
+              })
+            );
+          } catch {}
+
+          return rates;
+        })
+        .catch(error => {
+          if (rateCache) return rateCache;
+          throw error;
+        })
+        .finally(() => {
+          pendingRates = null;
+        });
+    }
+
+    return pendingRates;
+  };
+
+  setTimeout(() => {
+    loadRates().catch(() => {});
+  }, 0); })();
