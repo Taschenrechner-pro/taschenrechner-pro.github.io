@@ -644,3 +644,14 @@ body.light-mode .feedback-row {
   background: #e2e8f0;
   color: #172033;
 }
+/* Farbige Berührungsmarkierung entfernen */
+
+.calculator button,
+#settingsDialog button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.calculator button:focus:not(:focus-visible),
+#settingsDialog button:focus:not(:focus-visible) {
+  outline: none;
+}
