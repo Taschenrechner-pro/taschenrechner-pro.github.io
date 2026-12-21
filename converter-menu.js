@@ -162,19 +162,12 @@
 
   tab?.addEventListener("click", openMenu);
 
-  new MutationObserver(renderMenu).observe(category, {
-    childList: true,
-    subtree: true,
-    characterData: true
-  });
+   document.getElementById("languageSelect")
+    ?.addEventListener("change", () => {
+      setTimeout(() => {
+        if (!panel.hidden) renderMenu();
+      }, 0);
+    });
 
-  new MutationObserver(renderMenu).observe(
-    document.documentElement,
-    {
-      attributes: true,
-      attributeFilter: ["lang", "dir"]
-    }
-  );
-
-  openMenu();
+  panel.classList.add("converter-menu-open");
 })();
