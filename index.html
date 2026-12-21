@@ -12,6 +12,52 @@
 <button id="themeToggle" aria-pressed="false">
   ☀️ Light Mode
 </button>
+    <nav id="converterNav" hidden>
+  <button type="button" id="calculatorTab"
+          aria-pressed="true">
+    Rechner
+  </button>
+
+  <button type="button" id="converterTab"
+          aria-pressed="false">
+    Umrechner
+  </button>
+</nav>
+
+<section id="converterPanel" hidden>
+
+  <label for="converterCategory">Kategorie</label>
+  <select id="converterCategory">
+    <option value="length">Länge</option>
+    <option value="mass">Gewicht</option>
+    <option value="temperature">Temperatur</option>
+    <option value="time">Zeit</option>
+    <option value="area">Fläche</option>
+    <option value="volume">Volumen</option>
+    <option value="speed">Geschwindigkeit</option>
+    <option value="data">Datengröße</option>
+  </select>
+
+  <label for="converterInput">Wert</label>
+  <input id="converterInput" type="text"
+         inputmode="decimal" value="1">
+
+  <label for="converterFrom">Von</label>
+  <select id="converterFrom"></select>
+
+  <button type="button" id="converterSwap">
+    ⇅ Einheiten tauschen
+  </button>
+
+  <label for="converterTo">Nach</label>
+  <select id="converterTo"></select>
+
+  <label for="converterResult">Ergebnis</label>
+  <output id="converterResult" aria-live="polite">
+    0
+  </output>
+
+</section>
     <input id="display" value="0" aria-label="Rechenanzeige" readonly>
 
     <div class="keypads">
