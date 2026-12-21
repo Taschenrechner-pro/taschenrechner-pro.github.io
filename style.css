@@ -669,3 +669,42 @@ body.light-mode .feedback-row {
   user-select: none;
   touch-action: manipulation;
 }
+/* Rechenspeicher */
+
+#memoryPanel {
+  margin: 8px 0 12px;
+  direction: ltr;
+}
+
+#memoryValue {
+  color: #94a3b8;
+  font-size: 13px;
+  text-align: right;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+#memoryButtons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#memoryButtons button {
+  width: 100%;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  background: var(--calc-accent, #5145ac);
+  color: white;
+  font-size: calc(15px * var(--calc-font-scale, 1));
+  border-radius: var(--calc-radius, 14px);
+}
+
+body.light-mode #memoryValue {
+  color: #475569;
+}
+
+.calculator.converter-open #memoryPanel {
+  display: none !important;
+}
