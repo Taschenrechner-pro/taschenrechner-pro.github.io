@@ -644,3 +644,169 @@ if (themeButton) {
     applyTheme(!document.body.classList.contains("light-mode"));
   });
 }
+// Neue Tastenanordnung
+(() => {
+  const oldKeys = standard.querySelectorAll("button");
+
+  const basic = {
+    "AC": oldKeys[0],
+    "±": oldKeys[1],
+    "%": oldKeys[2],
+    "÷": oldKeys[3],
+    "7": oldKeys[4],
+    "8": oldKeys[5],
+    "9": oldKeys[6],
+    "×": oldKeys[7],
+    "4": oldKeys[8],
+    "5": oldKeys[9],
+    "6": oldKeys[10],
+    "−": oldKeys[11],
+    "1": oldKeys[12],
+    "2": oldKeys[13],
+    "3": oldKeys[14],
+    "+": oldKeys[15],
+    "0": oldKeys[16],
+    ",": oldKeys[17],
+    "⌫": oldKeys[18],
+    "=": oldKeys[19]
+  };
+
+  let advanced = false;
+  let second = false;
+
+  const normalLayout = [
+    "AC", "⌫", "%", "÷",
+    "7", "8", "9", "×",
+    "4", "5", "6", "−",
+    "1", "2", "3", "+",
+    "⇄", "0", ",", "="
+  ];
+
+  const scientificLayout = [
+    "2nd", "angle", "sin", "cos", "tan",
+    "power", "log", "ln", "(", ")",
+    "sqrt", "AC", "⌫", "%", "÷",
+    "factorial", "7", "8", "9", "×",
+    "reciprocal", "4", "5", "6", "−",
+    "π", "1", "2", "3", "+",
+    "⇄", "e", "0", ",", "="
+  ];
+
+  const secondLayout = [
+    "2nd", "angle", "square", "cube", "cbrt",
+    "fraction", "fractionToggle", "answer", "(", ")",
+    "±", "AC", "⌫", "%", "÷",
+    "factorial", "7", "8", "9", "×",
+    "reciprocal", "4", "5", "6", "−",
+    "π", "1", "2", "3", "+",
+    "⇄", "e", "0", ",", "="
+  ];
+
+  const labels = {
+    power: "xʸ",
+    sqrt: "√x",
+    factorial: "x!",
+    reciprocal: "1/x",
+    square: "x²",
+    cube: "x³",
+    cbrt: "∛x",
+    fraction: "a/b",
+    fractionToggle: "S↔D",
+    answer: "Ans"
+  };
+
+  function originalButton(key) {
+    return basic[key] ||
+      [...scientific.querySelectorAll("button")].find(
+        b => b.dataset.key === key ||
+             b.textContent.trim() === key
+      );
+  }
+
+  const allKeys = [
+    ...normalLayout,
+    ...scientificLayout,
+    ...secondLayout
+  ];
+
+  if (!allKeys.every(key =>
+    key === "⇄" ||
+    key === "2nd" ||
+    originalButton(key)
+  )) return;
+
+  const pad = document.createElement("div");
+  pad.className = "calc-pad-v2";
+
+  const oldPad = standard.closest(".keypads");
+
+  oldPad.after(pad);
+
+  function renderKeys() {
+    pad.replaceChildren();
+
+    pad.style.gridTemplateColumns =
+      `repeat(${advanced ? 5 : 4}, minmax(0, 1fr))`;
+
+    const layout = advanced
+      ? second ? secondLayout : scientificLayout
+      : normalLayout;
+
+    layout.forEach(key => {
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "calc-key-v2";
+      button.textContent = labels[key] || key;
+
+      if (key === "angle") {
+        button.textContent = angleMode.textContent;
+      }
+
+      if (key === "2nd" && second) {
+        button.textContent = "1st";
+      }
+
+      if (key === "=") {
+        button.dataset.kind = "equal";
+      } else if (
+        ["AC", "⌫", "±", "%", "÷", "×",
+         "−", "+", "⇄", "2nd"].includes(key)
+      ) {
+        button.dataset.kind = "operator";
+      }
+
+      if (key === "⇄") {
+        button.setAttribute("aria-label",
+          "Rechnermodus wechseln");
+        button.setAttribute("aria-pressed",
+          String(advanced));
+      }
+
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+
+        if (key === "⇄") {
+          advanced = !advanced;
+          second = false;
+          renderKeys();
+        } else if (key === "2nd") {
+          second = !second;
+          renderKeys();
+        } else {
+          originalButton(key).click();
+
+          if (key === "angle") {
+            button.textContent = angleMode.textContent;
+          }
+        }
+      });
+
+      pad.appendChild(button);
+    });
+  }
+
+  renderKeys();
+  oldPad.hidden = true;
+  pageToggle.hidden = true;
+})();
