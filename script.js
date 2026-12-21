@@ -611,3 +611,36 @@ if (historyList && clearHistoryButton) {
 
   renderHistory();
 }
+const themeButton = document.getElementById("themeToggle");
+
+if (themeButton) {
+  function applyTheme(light) {
+    document.body.classList.toggle("light-mode", light);
+
+    themeButton.textContent = light
+      ? "🌙 Dark Mode"
+      : "☀️ Light Mode";
+
+    themeButton.setAttribute("aria-pressed", String(light));
+
+    formulaLine.style.color = light
+      ? "#475569"
+      : "#94a3b8";
+
+    try {
+      localStorage.setItem("calculatorTheme", light ? "light" : "dark");
+    } catch {}
+  }
+
+  let savedTheme = "dark";
+
+  try {
+    savedTheme = localStorage.getItem("calculatorTheme");
+  } catch {}
+
+  applyTheme(savedTheme === "light");
+
+  themeButton.addEventListener("click", () => {
+    applyTheme(!document.body.classList.contains("light-mode"));
+  });
+}
