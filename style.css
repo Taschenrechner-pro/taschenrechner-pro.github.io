@@ -249,3 +249,96 @@ body.light-mode .calc-key-v2[data-kind="equal"] {
     font-size: 15px;
   }
 }
+/* Einheitenumrechner */
+
+#converterNav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+#converterNav button {
+  width: 100%;
+  height: 45px;
+  background: #303b55;
+  color: white;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+#converterNav button[aria-pressed="true"] {
+  background: #5145ac;
+  color: white;
+}
+
+#converterPanel {
+  display: grid;
+  gap: 10px;
+  color: white;
+}
+
+#converterPanel label {
+  font-size: 15px;
+  margin-top: 5px;
+}
+
+#converterPanel input,
+#converterPanel select {
+  width: 100%;
+  height: 50px;
+  padding: 10px;
+  border: 1px solid #43516c;
+  border-radius: 12px;
+  background: #202b42;
+  color: white;
+  font-size: 19px;
+}
+
+#converterSwap {
+  width: 100%;
+  height: 44px;
+  background: #5145ac;
+  color: white;
+  border-radius: 12px;
+}
+
+#converterResult {
+  display: block;
+  background: #202b42;
+  color: #5eead4;
+  padding: 22px 15px;
+  border-radius: 12px;
+  font-size: 30px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.calculator.converter-open >
+:not(#converterNav):not(#converterPanel):not(#themeToggle) {
+  display: none !important;
+}
+
+/* Light Mode */
+
+body.light-mode #converterPanel {
+  color: #172033;
+}
+
+body.light-mode #converterPanel input,
+body.light-mode #converterPanel select,
+body.light-mode #converterResult {
+  background: #f1f5f9;
+  color: #172033;
+  border-color: #cbd5e1;
+}
+
+body.light-mode #converterNav button {
+  background: #dce4ef;
+  color: #172033;
+}
+
+body.light-mode #converterNav button[aria-pressed="true"] {
+  background: #5145ac;
+  color: white;
+}
