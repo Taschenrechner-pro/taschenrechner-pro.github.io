@@ -1180,3 +1180,21 @@ body.light-mode #mathTab[aria-pressed="false"] {
   }
 
 }
+@media (max-width: 719px) and (orientation: portrait) and (min-height: 740px) {
+
+  .calc-pad-v2:not(:has(> .calc-key-v2:nth-child(21))) {
+    --phone-key-height: clamp(58px, calc((100dvh - 420px) / 5), 84px);
+    grid-template-rows: repeat(5, var(--phone-key-height));
+    grid-auto-rows: var(--phone-key-height);
+    height: auto;
+    max-height: none;
+    row-gap: 6px;
+  }
+
+  .calc-pad-v2:not(:has(> .calc-key-v2:nth-child(21))) > .calc-key-v2 {
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+
+}
