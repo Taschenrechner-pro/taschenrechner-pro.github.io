@@ -1163,3 +1163,20 @@ body.light-mode #mathTab[aria-pressed="false"] {
     height: 36px;
   }
 }
+@media (max-width: 719px) and (orientation: portrait) and (min-height: 740px) {
+
+  .calculator:not(.converter-open):not(.math-open) {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #display {
+    min-height: 72px;
+  }
+
+  .calc-pad-v2:not(:has(> .calc-key-v2:nth-child(21))) > .calc-key-v2 {
+    height: clamp(58px, calc((100dvh - 405px) / 5), 92px);
+    min-height: 58px;
+  }
+
+}
