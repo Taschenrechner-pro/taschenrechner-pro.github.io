@@ -843,3 +843,104 @@ body.light-mode #stepsPanel p {
 .calculator.converter-open #stepsPanel {
   display: none !important;
 }
+/* Neues Tablet-Design */
+
+@media (min-width: 720px) and (orientation: landscape) and (min-height: 400px) {
+
+  body {
+    padding: 8px;
+  }
+
+  .calculator:not(.converter-open) {
+    width: min(1050px, 100%);
+    max-width: 100%;
+    height: min(520px, calc(100dvh - 16px));
+    padding: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: 32px auto auto 64px auto auto minmax(36px, 1fr);
+    gap: 6px 16px;
+    align-items: start;
+  }
+
+  .calculator > #themeToggle {
+    grid-area: 1 / 1;
+    justify-self: end;
+    margin: 0;
+    height: 32px;
+  }
+
+  .calculator > #converterNav {
+    grid-area: 2 / 1;
+    margin: 0;
+    gap: 6px;
+  }
+
+  #converterNav #languageSelect,
+  #converterNav #settingsButton,
+  #converterNav #calculatorTab,
+  #converterNav #converterTab {
+    height: 36px;
+    min-height: 36px;
+  }
+
+  .calculator > div:not([id]):not(.keypads):not(.calc-pad-v2) {
+    grid-area: 3 / 1;
+    margin: 0 !important;
+    max-height: 24px;
+    overflow: auto;
+  }
+
+  .calculator > #display {
+    grid-area: 4 / 1;
+    width: 100%;
+    height: 64px;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .calculator > #memoryPanel {
+    grid-area: 5 / 1;
+    margin: 0;
+  }
+
+  #memoryValue {
+    margin-bottom: 4px;
+  }
+
+  #memoryButtons button {
+    height: 36px;
+    min-height: 36px;
+  }
+
+  .calculator > #stepsPanel {
+    grid-area: 6 / 1;
+    margin: 0;
+    padding: 9px;
+    max-height: clamp(36px, calc(100dvh - 375px), 112px);
+    overflow: auto;
+  }
+
+  .calculator > #historyPanel {
+    grid-area: 7 / 1;
+    margin: 0;
+    padding: 9px;
+    max-height: 100%;
+    overflow: auto;
+  }
+
+  .calculator > .calc-pad-v2 {
+    grid-column: 2;
+    grid-row: 1 / 8;
+    align-self: stretch;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 7px;
+    min-height: 0;
+  }
+
+  .calc-pad-v2 > .calc-key-v2 {
+    height: 100%;
+    min-height: 0;
+  }
+}
