@@ -77,14 +77,8 @@ jobs:
                   applicationId 'io.github.taschenrechnerpro.rechner'
                   minSdk 23
                   targetSdk 35
-                  versionCode 1
+                  versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
                   versionName '1.0'
-              }
-
-              buildTypes {
-                  debug {
-                      applicationIdSuffix '.test'
-                  }
               }
           }
 
@@ -98,7 +92,7 @@ jobs:
               <uses-permission android:name="android.permission.INTERNET"/>
               <uses-permission android:name="android.permission.VIBRATE"/>
               <application
-                  android:label="Rechner Test"
+                  android:label="Rechner"
                   android:icon="@drawable/app_icon"
                   android:usesCleartextTraffic="false"
                   android:theme="@android:style/Theme.Material.NoActionBar">
@@ -186,11 +180,44 @@ jobs:
           }
           EOF
 
-      - name: APK bauen
-        run: gradle -p android-build :app:assembleDebug --no-daemon
+      - name: Release-APK bauen
+        run: gradle -p android-build :app:assembleRelease --no-daemon
 
-      - name: APK bereitstellen
+      - name: APK sicher signieren
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+
+          KEYSTORE="$RUNNER_TEMP/rechner.keystore"
+          ALIGNED="$RUNNER_TEMP/rechner-aligned.apk"
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+
+          trap 'rm -f "$KEYSTORE" "$ALIGNED"' EXIT
+
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+
+          "$TOOLS/zipalign" -f 4 \
+            android-build/app/build/outputs/apk/release/app-release-unsigned.apk \
+            "$ALIGNED"
+
+          "$TOOLS/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$RUNNER_TEMP/Rechner.apk" \
+            "$ALIGNED"
+
+          "$TOOLS/apksigner" verify --verbose "$RUNNER_TEMP/Rechner.apk"
+
+      - name: Rechner bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: Rechner-Test
-          path: android-build/app/build/outputs/apk/debug/app-debug.apk
+          name: Rechner
+          path: ${{ runner.temp }}/Rechner.apk
+          if-no-files-found: error
