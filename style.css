@@ -944,3 +944,82 @@ body.light-mode #stepsPanel p {
     min-height: 0;
   }
 }
+/* Kompaktes Handy-Design */
+
+@media (max-width: 719px) and (orientation: portrait) {
+
+  body {
+    min-height: 100dvh;
+    padding: 8px;
+  }
+
+  .calculator {
+    width: min(440px, 100%);
+    padding: 10px;
+  }
+
+  #themeToggle {
+    height: 32px;
+    margin-bottom: 6px;
+  }
+
+  #converterNav {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  #converterNav #languageSelect,
+  #converterNav #settingsButton,
+  #converterNav #calculatorTab,
+  #converterNav #converterTab {
+    height: 36px;
+    min-height: 36px;
+  }
+
+  #display {
+    height: 56px;
+    margin-bottom: 8px;
+    padding: 8px;
+  }
+
+  #memoryPanel {
+    margin-top: 4px;
+    margin-bottom: 6px;
+  }
+
+  #memoryValue {
+    margin-bottom: 4px;
+  }
+
+  #memoryButtons {
+    gap: 6px;
+  }
+
+  #memoryButtons button {
+    height: 34px;
+    min-height: 34px;
+  }
+
+  .calculator > .calc-pad-v2 {
+    --phone-key-height: clamp(44px, calc((100dvh - 405px) / 5), 58px);
+    gap: 6px;
+    grid-template-rows: none;
+    grid-auto-rows: var(--phone-key-height);
+    height: auto;
+  }
+
+  .calc-pad-v2:has(> .calc-key-v2:nth-child(21)) {
+    --phone-key-height: clamp(44px, calc((100dvh - 405px) / 7), 52px);
+  }
+
+  .calc-pad-v2 > .calc-key-v2 {
+    height: var(--phone-key-height);
+    min-height: 44px;
+  }
+
+  #stepsPanel,
+  #historyPanel {
+    margin-top: 6px;
+    padding: 8px;
+  }
+}
