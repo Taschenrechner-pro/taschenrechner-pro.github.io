@@ -1,0 +1,196 @@
+name: Android Rechner bauen
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Android-Projekt erstellen
+        run: |
+          P=android-build
+          mkdir -p "$P/app/src/main/assets"
+          mkdir -p "$P/app/src/main/java/io/github/taschenrechnerpro/rechner"
+          mkdir -p "$P/app/src/main/res/drawable-nodpi"
+
+          cp index.html style.css script.js language.js settings.js converter-menu.js steps.js equations.js manifest.webmanifest icon-192-1.png icon-512-1.png "$P/app/src/main/assets/"
+          cp icon-512-1.png "$P/app/src/main/res/drawable-nodpi/app_icon.png"
+
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          p = Path("android-build/app/src/main/assets/index.html")
+          html = p.read_text(encoding="utf-8")
+          html = re.sub(r"<script\b[^>]*>[\s\S]*?</script>", lambda m: "" if "serviceWorker.register" in m.group() else m.group(), html)
+          p.write_text(html, encoding="utf-8")
+          PY
+
+          cat > "$P/settings.gradle" <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = 'Rechner'
+          include ':app'
+          EOF
+
+          echo 'android.useAndroidX=true' > "$P/gradle.properties"
+
+          cat > "$P/app/build.gradle" <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.10.0'
+          }
+
+          android {
+              namespace 'io.github.taschenrechnerpro.rechner'
+              compileSdk 35
+
+              defaultConfig {
+                  applicationId 'io.github.taschenrechnerpro.rechner'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0'
+              }
+
+              buildTypes {
+                  debug {
+                      applicationIdSuffix '.test'
+                  }
+              }
+          }
+
+          dependencies {
+              implementation 'androidx.webkit:webkit:1.12.1'
+          }
+          EOF
+
+          cat > "$P/app/src/main/AndroidManifest.xml" <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.VIBRATE"/>
+              <application
+                  android:label="Rechner Test"
+                  android:icon="@drawable/app_icon"
+                  android:usesCleartextTraffic="false"
+                  android:theme="@android:style/Theme.Material.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > "$P/app/src/main/java/io/github/taschenrechnerpro/rechner/MainActivity.java" <<'EOF'
+          package io.github.taschenrechnerpro.rechner;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.os.Build;
+          import android.graphics.Color;
+          import android.graphics.Insets;
+          import android.view.WindowInsets;
+          import android.webkit.*;
+          import android.widget.FrameLayout;
+          import androidx.webkit.WebViewAssetLoader;
+
+          public class MainActivity extends Activity {
+              @Override
+              public void onCreate(Bundle state) {
+                  super.onCreate(state);
+
+                  FrameLayout root = new FrameLayout(this);
+                  root.setBackgroundColor(Color.parseColor("#101827"));
+
+                  WebView web = new WebView(this);
+                  web.setBackgroundColor(Color.parseColor("#101827"));
+
+                  root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+                  setContentView(root);
+
+                  root.setOnApplyWindowInsetsListener((v, insets) -> {
+                      if (Build.VERSION.SDK_INT >= 30) {
+                          Insets safe = insets.getInsets(
+                              WindowInsets.Type.systemBars() | WindowInsets.Type.ime()
+                          );
+                          v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+                      }
+                      return insets;
+                  });
+
+                  WebSettings settings = web.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(false);
+                  settings.setAllowContentAccess(false);
+
+                  WebViewAssetLoader loader =
+                      new WebViewAssetLoader.Builder()
+                          .addPathHandler("/assets/",
+                              new WebViewAssetLoader.AssetsPathHandler(this))
+                          .build();
+
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public WebResourceResponse shouldInterceptRequest(
+                          WebView view, WebResourceRequest request) {
+                          return loader.shouldInterceptRequest(request.getUrl());
+                      }
+
+                      @Override
+                      public boolean shouldOverrideUrlLoading(
+                          WebView view, WebResourceRequest request) {
+                          return !request.getUrl().toString().startsWith(
+                              "https://appassets.androidplatform.net/assets/");
+                      }
+                  });
+
+                  web.setWebChromeClient(new WebChromeClient());
+
+                  web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+              }
+          }
+          EOF
+
+      - name: APK bauen
+        run: gradle -p android-build :app:assembleDebug --no-daemon
+
+      - name: APK bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rechner-Test
+          path: android-build/app/build/outputs/apk/debug/app-debug.apk
