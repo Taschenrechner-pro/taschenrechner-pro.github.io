@@ -29,6 +29,8 @@ Gleichungslöser|Equation solver|حل المعادلات|Denklem çözücü|Rés
 Gleichung eingeben|Enter equation|أدخل المعادلة|Denklem gir|Saisir une équation|Introduce una ecuación|Inserisci un’equazione|Digite uma equação|Введите уравнение|输入方程|方程式を入力|समीकरण दर्ज करें|방정식 입력
 Lösen|Solve|حل|Çöz|Résoudre|Resolver|Risolvi|Resolver|Решить|求解|解く|हल करें|풀기
 Ungültige oder nicht unterstützte Gleichung. Nutze x und x².|Invalid or unsupported equation. Use x and x².|معادلة غير صالحة أو غير مدعومة. استخدم x و x².|Geçersiz veya desteklenmeyen denklem. x ve x² kullanın.|Équation invalide ou non prise en charge. Utilisez x et x².|Ecuación no válida o no compatible. Usa x y x².|Equazione non valida o non supportata. Usa x e x².|Equação inválida ou não suportada. Use x e x².|Недопустимое или неподдерживаемое уравнение. Используйте x и x².|无效或不支持的方程。请使用 x 和 x²。|無効または未対応の方程式です。x と x² を使用してください。|अमान्य या असमर्थित समीकरण। x और x² का उपयोग करें।|잘못되었거나 지원하지 않는 방정식입니다. x와 x²를 사용하세요.
+Rechenweg|Calculation steps|خطوات الحل|Çözüm adımları|Étapes de calcul|Pasos del cálculo|Passaggi di calcolo|Etapas do cálculo|Ход решения|计算步骤|計算手順|गणना के चरण|계산 과정
+📝 Rechenweg|📝 Calculation steps|📝 خطوات الحل|📝 Çözüm adımları|📝 Étapes de calcul|📝 Pasos del cálculo|📝 Passaggi di calcolo|📝 Etapas do cálculo|📝 Ход решения|📝 计算步骤|📝 計算手順|📝 गणना के चरण|📝 계산 과정
 Sprache|Language|اللغة|Dil|Langue|Idioma|Lingua|Idioma|Язык|语言|言語|भाषा|언어
 Automatisch|Automatic|تلقائي|Otomatik|Automatique|Automático|Automatico|Automático|Автоматически|自动|自動|स्वचालित|자동
 Light Mode|Light Mode|الوضع الفاتح|Açık Mod|Mode clair|Modo claro|Tema chiaro|Modo claro|Светлая тема|浅色模式|ライトモード|लाइट मोड|라이트 모드
