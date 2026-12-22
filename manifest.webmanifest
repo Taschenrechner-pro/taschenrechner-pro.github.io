@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Taschenrechner",
-  "short_name": "Rechner",
+  "short_name": "Taschenrechner",
   "description": "Taschenrechner mit Umrechner und Gleichungslöser",
   "lang": "de",
   "start_url": "./",
