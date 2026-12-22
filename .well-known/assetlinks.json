@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.taschenrechner_pro.twa",
+        "sha256_cert_fingerprints": ["DA:0F:45:EA:5C:01:39:AB:17:FF:DD:37:3E:C3:9A:47:9F:E2:89:42:76:01:FD:96:57:81:8B:92:4D:3A:D9:D1"]
+      }
+    }]
