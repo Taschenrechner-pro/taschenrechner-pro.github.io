@@ -1023,3 +1023,143 @@ body.light-mode #stepsPanel p {
     padding: 8px;
   }
 }
+/* Mathe-Bereich */
+
+#converterNav:has(#mathTab) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#converterNav #settingsToolbar {
+  grid-column: 1 / -1;
+}
+
+#converterNav #mathTab {
+  height: 45px;
+  min-width: 0;
+  background: #334155;
+  color: white;
+  font-size: 15px;
+  border-radius: 12px;
+}
+
+#converterNav #mathTab[aria-pressed="true"] {
+  background: var(--calc-accent, #5145ac);
+  color: white;
+}
+
+.calculator.math-open {
+  display: block;
+  width: min(650px, 100%);
+  height: auto;
+  padding: 16px;
+}
+
+.calculator.math-open > :not(#themeToggle):not(#converterNav):not(#mathPanel):not(#settingsDialog) {
+  display: none !important;
+}
+
+.calculator.math-open > #themeToggle {
+  margin-inline-start: auto;
+  margin-bottom: 8px;
+}
+
+.calculator.math-open > #converterNav {
+  margin-bottom: 14px;
+}
+
+#mathPanel {
+  color: white;
+}
+
+#equationTitle {
+  font-size: 22px;
+  margin: 0 0 16px;
+}
+
+#equationForm {
+  display: grid;
+  gap: 10px;
+}
+
+#equationInput {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px;
+  background: #101827;
+  color: white;
+  border: 1px solid #475569;
+  border-radius: 12px;
+  font-size: 18px;
+}
+
+#equationSolve {
+  width: 100%;
+  min-height: 44px;
+  background: var(--calc-accent, #5145ac);
+  color: white;
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+#equationOutput {
+  margin-top: 16px;
+  padding: 12px;
+  background: #101827;
+  border-radius: 12px;
+  max-height: 45dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+#equationOutput:empty {
+  display: none;
+}
+
+#equationOutput ol {
+  margin: 0;
+  padding-inline-start: 24px;
+  direction: ltr;
+  text-align: left;
+}
+
+#equationOutput li {
+  padding: 9px;
+  margin-bottom: 6px;
+  background: #334155;
+  border-radius: 8px;
+}
+
+#equationOutput li:last-child {
+  color: #2dd4bf;
+  font-weight: bold;
+}
+
+body.light-mode #mathPanel {
+  color: #172033;
+}
+
+body.light-mode #equationInput,
+body.light-mode #equationOutput {
+  background: #e2e8f0;
+  color: #172033;
+}
+
+body.light-mode #equationOutput li {
+  background: white;
+}
+
+body.light-mode #equationOutput li:last-child {
+  color: #0f766e;
+}
+
+body.light-mode #mathTab[aria-pressed="false"] {
+  background: #e2e8f0;
+  color: #172033;
+}
+
+@media (max-width: 719px) and (orientation: portrait) {
+  #converterNav #mathTab {
+    height: 36px;
+  }
+}
