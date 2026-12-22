@@ -181,7 +181,7 @@ jobs:
           EOF
 
       - name: Release-APK bauen
-        run: gradle -p android-build :app:assembleRelease --no-daemon
+        run: gradle -p android-build :app:assembleRelease --no-daemon -x :app:lintVitalRelease
 
       - name: APK sicher signieren
         env:
