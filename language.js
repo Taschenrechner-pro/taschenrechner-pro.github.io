@@ -24,6 +24,10 @@
 Taschenrechner|Calculator|آلة حاسبة|Hesap Makinesi|Calculatrice|Calculadora|Calcolatrice|Calculadora|Калькулятор|计算器|電卓|कैलकुलेटर|계산기
 Rechner|Calculator|الحاسبة|Hesap Makinesi|Calculatrice|Calculadora|Calcolatrice|Calculadora|Калькулятор|计算器|電卓|कैलकुलेटर|계산기
 Umrechner|Converter|المحول|Dönüştürücü|Convertisseur|Conversor|Convertitore|Conversor|Конвертер|单位换算|変換|परिवर्तक|변환기
+Mathe|Math|الرياضيات|Matematik|Maths|Matemáticas|Matematica|Matemática|Математика|数学|数学|गणित|수학
+Gleichungslöser|Equation solver|حل المعادلات|Denklem çözücü|Résolveur d’équations|Resolución de ecuaciones|Risolutore di equazioni|Resolvedor de equações|Решение уравнений|方程求解器|方程式ソルバー|समीकरण हलकर्ता|방정식 풀이
+Gleichung eingeben|Enter equation|أدخل المعادلة|Denklem gir|Saisir une équation|Introduce una ecuación|Inserisci un’equazione|Digite uma equação|Введите уравнение|输入方程|方程式を入力|समीकरण दर्ज करें|방정식 입력
+Lösen|Solve|حل|Çöz|Résoudre|Resolver|Risolvi|Resolver|Решить|求解|解く|हल करें|풀기
 Sprache|Language|اللغة|Dil|Langue|Idioma|Lingua|Idioma|Язык|语言|言語|भाषा|언어
 Automatisch|Automatic|تلقائي|Otomatik|Automatique|Automático|Automatico|Automático|Автоматически|自动|自動|स्वचालित|자동
 Light Mode|Light Mode|الوضع الفاتح|Açık Mod|Mode clair|Modo claro|Tema chiaro|Modo claro|Светлая тема|浅色模式|ライトモード|लाइट मोड|라이트 모드
