@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Taschenrechner</title>
   <link rel="stylesheet"href="style.css?v=23">
+  <link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101827">
+<link rel="icon" href="icon-192-1.png">
+<link rel="apple-touch-icon" href="icon-192-1.png">
 </head>
 <body>
 
@@ -142,6 +146,14 @@
   <script src="converter-menu.js?v=3"></script>
 <script src="steps.js?v=1"></script>
 <script src="equations.js?v=1"></script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error(error));
+  });
+}
+</script>
 </body>
 </html>
 
